@@ -1,0 +1,10 @@
+{
+  "latest": "0.1",
+  "versions": [
+    {
+      "id": "0.1",
+      "release": "0.1.0"
+    }
+  ],
+  "dev": false
+}
