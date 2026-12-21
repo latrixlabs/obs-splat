@@ -285,7 +285,7 @@ obssplat.FinetuneConfig(
 )
 ```
 
-Frozen dataclass with the complete configuration of a fine-tuning run. Build it in Python, or load a TOML or JSON recipe with [`load_config`](#load-config-and-save-config) ([Fine-tuning recipes](/reference/file-formats#fine-tuning-recipes)). Provide either `data` or both `lr_data` and `hr_data`.
+Frozen dataclass with the complete configuration of a fine-tuning run. Build it in Python, or load a TOML or JSON recipe with [`load_config`](#load_config-and-save_config) ([Fine-tuning recipes](/reference/file-formats#fine-tuning-recipes)). Provide either `data` or both `lr_data` and `hr_data`.
 
 Inputs and outputs:
 

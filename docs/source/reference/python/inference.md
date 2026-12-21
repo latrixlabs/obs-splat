@@ -70,7 +70,7 @@ obssplat.upscale(
 ) -> Iterator[np.ndarray]
 ```
 
-Upscales a clip held in memory by `scale` in space and `time_scale` in time, and yields the output frames in chunks as they are rendered. The clip is copied to the model's device in one piece; the model then encodes it in windows of 20 input frames (`model.encode_window`), and frames whose larger side exceeds `tile` input pixels are split into overlapping tiles. `upscale` is a generator: nothing runs, and no argument is checked, until it is iterated. For videos that do not fit in memory, use [`upscale_stream`](#upscale-stream).
+Upscales a clip held in memory by `scale` in space and `time_scale` in time, and yields the output frames in chunks as they are rendered. The clip is copied to the model's device in one piece; the model then encodes it in windows of 20 input frames (`model.encode_window`), and frames whose larger side exceeds `tile` input pixels are split into overlapping tiles. `upscale` is a generator: nothing runs, and no argument is checked, until it is iterated. For videos that do not fit in memory, use [`upscale_stream`](#upscale_stream).
 
 - **`model`**: A model from `load_model`. Rendering runs on its device.
 - **`frames`**: `[T, H, W, 3]` `uint8` RGB, as a NumPy array or a tensor on any device, with `T ≥ 2`.
@@ -181,7 +181,7 @@ obssplat.upscale_video(
 
 Decodes a video file or a directory of image frames, upscales it with `upscale_stream`, and writes an encoded video through FFmpeg or a PNG sequence, adding the input's audio to the output in the same FFmpeg pass. Video files need `ffmpeg` and `ffprobe` on `PATH`. Upright SDR videos are decoded with OpenCV (BGR converted to RGB); with `hdr_tonemap="auto"`, HDR10 (PQ) and HLG videos and videos with rotation metadata are decoded by FFmpeg, which tone-maps HDR to BT.709 SDR with the Mobius operator and applies the rotation. Frame directories are read in natural filename order. [Streaming Video I/O](/features/video-io) covers the media handling in more detail.
 
-- **`model`**, **`scale`**, **`time_scale`**, **`exposure`**, **`roi`**, **`tile`**, **`overlap`**, **`halo`**, **`scene_cut`**, **`scene_cut_threshold`**: As in [`upscale_stream`](#upscale-stream).
+- **`model`**, **`scale`**, **`time_scale`**, **`exposure`**, **`roi`**, **`tile`**, **`overlap`**, **`halo`**, **`scene_cut`**, **`scene_cut_threshold`**: As in [`upscale_stream`](#upscale_stream).
 - **`input_path`**: A video file or a directory of image frames (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.tif`, `.tiff`, `.webp`).
 - **`out_path`**: Output video file, or output directory for a PNG sequence. Parent directories are created.
 - **`max_frames`**: Read only the first `max_frames` input frames. `None` reads them all.
