@@ -168,6 +168,31 @@ def _stream_to_comfy_tensor(
 
     target_dev, offload = _acquire_comfy_device(model)
     try:
+        in_h, in_w = int(images.shape[1]), int(images.shape[2])
+        plan_h, plan_w = (roi[2] - roi[0], roi[3] - roi[1]) if roi is not None else (in_h, in_w)
+        if target_dev.type == "cuda":
+            from obssplat.runtime.tiled import resolve_tile_plan
+            from obssplat.utils.triton_compat import active_cuda_backend, gluon_supported
+
+            be = active_cuda_backend()
+            be_label = "triton+gluon" if (be == "triton" and gluon_supported()) else be
+            eff_tile, eff_overlap = resolve_tile_plan(
+                tile, plan_h, plan_w, int(scale), target_dev, overlap=int(overlap), halo=int(halo)
+            )
+            if plan_h <= eff_tile and plan_w <= eff_tile:
+                tile_str = f"untiled (budget={eff_tile})"
+            elif tile == "auto" or tile == 0:
+                tile_str = f"tile={eff_tile} (auto), overlap={eff_overlap}"
+            else:
+                tile_str = f"tile={eff_tile}, overlap={eff_overlap}"
+        else:
+            be_label = target_dev.type
+            tile_str = f"tile={tile}"
+        print(
+            f"[ObsSplat] {num_in}x {in_w}x{in_h} -> {expected_out}x {out_w}x{out_h} "
+            f"(scale={scale}x, time={time_scale}x) | backend={be_label} | {tile_str}",
+            flush=True,
+        )
         out = torch.empty((expected_out, out_h, out_w, 3), dtype=torch.float32)
         pos = 0
         extra_chunks: list[torch.Tensor] = []
