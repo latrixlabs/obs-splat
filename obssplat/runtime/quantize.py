@@ -33,7 +33,7 @@ def _pack(
     SW: tl.constexpr,
     M: tl.constexpr,
 ):
-    blocks: tl.constexpr = tl.cdiv(H * W * 3, M)
+    blocks: tl.constexpr = (H * W * 3 + M - 1) // M
     tile = tl.program_id(0) % blocks
     b = (tl.program_id(0) // blocks).to(tl.int64)
     i = tile * M + tl.arange(0, M)

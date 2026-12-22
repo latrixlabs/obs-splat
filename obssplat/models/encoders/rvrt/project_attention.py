@@ -280,9 +280,9 @@ def _attention_kernel(
     head = pid % 4
     win = pid // 4
     N: tl.constexpr = WD * 64
-    nw: tl.constexpr = tl.cdiv(W, 8)
-    nh: tl.constexpr = tl.cdiv(H, 8)
-    nd: tl.constexpr = tl.cdiv(T, WD)
+    nw: tl.constexpr = (W + 7) // 8
+    nh: tl.constexpr = (H + 7) // 8
+    nd: tl.constexpr = (T + WD - 1) // WD
     wx = win % nw
     wy = win // nw % nh
     token = tl.arange(0, N)

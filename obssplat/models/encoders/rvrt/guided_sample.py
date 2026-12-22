@@ -47,7 +47,7 @@ def _tile_pixels(tile, lane, H: tl.constexpr, W: tl.constexpr, TW: tl.constexpr)
     # The standalone ops use flat strips. Inside the alignment op, the
     # projection and the sampler can instead agree on a spatial tile.
     if TW:
-        across: tl.constexpr = tl.cdiv(W, TW)
+        across: tl.constexpr = (W + TW - 1) // TW
         x = tile % across * TW + lane % TW
         y = tile // across * (64 // TW) + lane // TW
         return y * W + x, (x < W) & (y < H)
@@ -112,7 +112,7 @@ def _positions_kernel(
         offset = _spatial_offset(frame, tile, pair * 2 + col2 // 16, tap)
         addr = POS + offset[:, None] + row[None, :]
     else:
-        base = POS + ((frame * tl.cdiv(H * W, 64) + tile) * 32 + pair * 2) * 9 * 2 * 64
+        base = POS + ((frame * ((H * W + 63) // 64) + tile) * 32 + pair * 2) * 9 * 2 * 64
         addr = base + ((col2 // 16 * 9 + tap) * 2 * 64)[:, None] + row[None, :]
     tl.store(addr, tl.trans(tl.where(valid[:, None], xx, 0.0)), (tap < 9)[:, None])
     tl.store(addr + 64, tl.trans(tl.where(valid[:, None], yy, 0.0)), (tap < 9)[:, None])
@@ -234,7 +234,7 @@ def _tap_positions_kernel(
     else:
         addr = (
             POS
-            + ((frame * tl.cdiv(H * W, 64) + tile) * 32 + group[:, None]) * (9 * 2 * 64)
+            + ((frame * ((H * W + 63) // 64) + tile) * 32 + group[:, None]) * (9 * 2 * 64)
             + tap * 128
             + row[None, :]
         )
@@ -532,7 +532,7 @@ def _sample_kernel(
     for t in tl.static_range(2):
         src = frame ^ t
         if not TW:
-            pos = POS + ((frame * tl.cdiv(hw, 64) + tile) * 2 + t) * (2 * HEADS * 9 * 2 * 64)
+            pos = POS + ((frame * ((hw + 63) // 64) + tile) * 2 + t) * (2 * HEADS * 9 * 2 * 64)
         for tap in tl.range(9, loop_unroll_factor=UNROLL):
             for kv in tl.static_range(2):
                 if TW:

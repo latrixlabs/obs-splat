@@ -80,13 +80,13 @@ def _pair(
     mask = sp < H * W
     src = (batch * 2 + r // M) * H * W + sp
     k = tl.arange(0, BK)
-    CT: tl.constexpr = tl.cdiv(IC, 8) * 8
+    CT: tl.constexpr = ((IC + 7) // 8) * 8
     acc = tl.full((2 * M, 64), 0, tl.float32)
-    for j in tl.static_range(tl.cdiv(IC, BK)):
+    for j in tl.static_range((IC + BK - 1) // BK):
         u = j * BK + k
         x = tl.load(E + src[:, None] * CT + u[None, :], mask[:, None] & (u < CT)[None, :], 0.0)
         # The weight packer pads to 64 columns regardless of the reduction tile.
-        w = tl.load(W0 + ch[:, None] * tl.cdiv(IC, 64) * 64 + u[None, :])
+        w = tl.load(W0 + ch[:, None] * (((IC + 63) // 64) * 64) + u[None, :])
         acc = tl.dot(x, tl.trans(w), acc)
     # CUDA convolutions round their output before the separate BF16 bias add.
     v = (
@@ -129,7 +129,7 @@ def _pair(
         # The smaller row tile uses three full 64-column projections,
         # avoiding a half-empty 128-column tile on the final pass.
         NP: tl.constexpr = 64 if M == 32 else 128
-        for part in tl.static_range(tl.cdiv(192, NP)):
+        for part in tl.static_range((192 + NP - 1) // NP):
             oc = part * NP + tl.arange(0, NP)
             wp = WP + oc[:, None] * 64 + ch[None, :]
             cm = (oc < 192)[:, None]

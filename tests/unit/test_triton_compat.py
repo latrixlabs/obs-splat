@@ -149,6 +149,8 @@ def test_no_constexpr_subscripts_or_host_triton_calls_in_jit_kernels():
                 for arg in node.args.args
                 if arg.annotation and "constexpr" in ast.unparse(arg.annotation)
             }
+            if node.args.vararg is not None:
+                bad.append(f"{rel}:{node.lineno} vararg *{node.args.vararg.arg} inside @triton.jit")
             for sub in ast.walk(node):
                 if isinstance(sub, ast.Subscript) and isinstance(sub.value, ast.Name):
                     if sub.value.id in ce_params:
@@ -164,9 +166,18 @@ def test_no_constexpr_subscripts_or_host_triton_calls_in_jit_kernels():
                     isinstance(sub, ast.Attribute)
                     and isinstance(sub.value, ast.Name)
                     and sub.value.id == "tl"
-                    and sub.attr == "clamp"
+                    and sub.attr in ("clamp", "cdiv")
                 ):
-                    bad.append(f"{rel}:{sub.lineno} non-portable tl.clamp inside @triton.jit")
+                    bad.append(
+                        f"{rel}:{sub.lineno} non-portable tl.{sub.attr} inside @triton.jit "
+                        "(decays constexpr to tensor on Triton <= 3.6)"
+                    )
+                if isinstance(sub, ast.AnnAssign) and sub.value is None:
+                    bad.append(f"{rel}:{sub.lineno} bare annotation {ast.unparse(sub)} (Triton 3.8+ only)")
+                if isinstance(sub, ast.NamedExpr):
+                    bad.append(f"{rel}:{sub.lineno} walrus operator {ast.unparse(sub)} (Triton 3.8+ only)")
+                if isinstance(sub, ast.Starred):
+                    bad.append(f"{rel}:{sub.lineno} starred arg {ast.unparse(sub)} (Triton 3.8+ only)")
     assert bad == [], "Triton < 3.8 portability regressions:\n" + "\n".join(bad)
 
 
