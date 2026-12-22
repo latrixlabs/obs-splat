@@ -7,6 +7,32 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-22
+
+### Fixed
+- **Triton 3.6 (`triton-windows` and Linux Triton ≤ 3.6) `@triton.jit` compilation failure (`#3`).**
+  - Replaced `tl.cdiv(...)` calls inside portable `@triton.jit` kernels with integer ceiling division
+    `(a + b - 1) // b` across `obssplat/models/encoders/rvrt/project_attention.py`,
+    `obssplat/models/fusion_pair.py`, `obssplat/models/encoders/rvrt/guided_sample.py`, and
+    `obssplat/runtime/quantize.py`. On Triton 3.6, `tl.cdiv` decays `constexpr` return values to
+    runtime tensors, causing `tl.constexpr` assignments and `tl.static_range` bounds to fail with
+    `Did you forget to add @triton.jit ? _semantic argument must be provided outside of JIT functions`.
+  - Extended the static AST portability guard in `tests/unit/test_triton_compat.py` to reject
+    `tl.cdiv` and Triton 3.8-only AST constructs inside non-Gluon `@triton.jit` kernels.
+- **ComfyUI node pack (`integrations/comfyui/`).**
+  - Fixed in-place `IMAGE` tensor mutation in `_iter_uint8_frames` that could corrupt cached input
+    batches across repeated ComfyUI executions.
+  - Defaulted `ObsSplatStabilize` to `enabled = false` in bundled workflows and ordered
+    stabilization after upscaling so raw LR pixels and stationary overlays are preserved unless
+    explicitly enabled.
+
+### Added
+- **ComfyUI runtime visibility and stabilization (`integrations/comfyui/`).**
+  - Added the optional `ObsSplatStabilize` post-upscale motion stabilization node.
+  - Added a one-line `[ObsSplat]` console summary at inference start reporting input/output
+    dimensions, active backend (`triton+gluon`, `triton`, `pytorch`, or `cpu`), and the resolved
+    auto-tile plan.
+
 ## [0.1.1] - 2026-12-17
 
 ### Added

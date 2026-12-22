@@ -179,7 +179,7 @@ See the [Quick Start](https://docs.latrixlabs.com/obssplat/quick-start-guide), [
   author  = {K{\"u}lt{\"u}r, Hamza Yi{\u{g}}it and Sat{\i}lm{\i}{\c{s}}, Talha and G{\"u}ler, {\.I}smail},
   title   = {{ObsSplat}: continuous space-time video super-resolution for real-world footage},
   year    = {2026},
-  version = {0.1.1},
+  version = {0.1.2},
   url     = {https://github.com/latrixlabs/obs-splat}
 }
 ```

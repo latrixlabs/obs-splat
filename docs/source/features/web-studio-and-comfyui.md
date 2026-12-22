@@ -101,7 +101,7 @@ ObsSplat ships a dedicated ComfyUI Manager & Comfy Registry node pack at [`latri
    https://github.com/latrixlabs/ComfyUI-ObsSplat
    ```
 
-   ComfyUI Manager automatically installs `obs-splat>=0.1.1` from `requirements.txt` (no Triton or PyTorch upgrade required — works with Triton 3.6/3.7, `triton-windows`, or Pure PyTorch CUDA).
+   ComfyUI Manager automatically installs `obs-splat>=0.1.2` from `requirements.txt` (no Triton or PyTorch upgrade required — works with Triton 3.6/3.7, `triton-windows`, or Pure PyTorch CUDA).
 
 2. **Manual install (Linux / Windows ComfyUI Portable):**
 
